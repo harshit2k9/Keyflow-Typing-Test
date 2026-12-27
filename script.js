@@ -1,78 +1,18 @@
-function data() {
-  return {
-    interval: null,
-    questions: [
-      "What if a writer or novelist decided to write a 300-page book with no breaks in the text for new ideas, new chapters, or even character dialogue? It would be so overwhelming that the reader would probably take one look and close the book forever. When writing is divided up into manageable parts that are cohesive, it's much easier for the reader to take in and process. A paragraph is a distinct segment of writing, often includes more than one sentence, and is separated from other paragraphs and text by a space. Paragraphs break up text into manageable chunks that are easily read and visually make it more appealing and less daunting. The word paragraph comes from the Latin word paragraphos, which is roughly translated to mean a short-stroke marking a break in sense. The term graph is Latin for writing. There is often some confusion about what the difference is between a paragraph and an essay. The best way to understand the difference is to think of the essay as a bigger version of a paragraph. A paragraph is made up of a topic sentence, supporting sentences, and a concluding sentence. An essay has all the same parts; only instead of sentences, an essay is made up of paragraphs.",
-      "It is important to note that a paragraph does not have a minimum or maximum number of sentences that it must have to fit the definition of a paragraph. Some writers will opt to use very short paragraphs, while others will include dozens of sentences in their paragraphs. It is also important to know that most writers separate lines of dialogue into paragraphs, so if a character only speaks a single line, it will be its own paragraph. Keeping that in mind, there is a general agreement on the format of a standard paragraph, which especially applies to informational and argumentative or persuasive writing. A paragraph should be divided into three distinct sections that each serve a purpose to the paragraph as a whole.",
-      "Girl education is an issue that needs our consideration. It is probably the most severe issue globally. Everybody realizes that education is the essential need of us all. Girls likewise need the education to run their life smoothly. We, as a whole need to comprehend our commitment to this issue and co-work. Most importantly, we must be delicate to the future of ladies in our family. We should move in the direction of giving all the essential and propelled education to the little girls in our family. Likewise, we should not force them to marry, and they finish their education. Numerous individuals can’t educate their girls because of the absence of sufficient money. The amount of such people is the most in India. It’s anything but a complex issue. We can expel it by giving fundamental education either at a low or free from cost. It will help girls in having essential education and will make them qualified to continue in this cruel world.",
-      "Education is important for both men and women as both have an essential role in the development of a healthy and smart society. Education is a necessary way for delivering a brilliant future and at the same time performs the most significant part in the growth and improvement of the nation. The citizens of the nation are responsible for the greater future and progress of the nation. Extremely educated citizens form the foundation of a developed nation. Hence, decent education builds a brilliant tomorrow for both the individual and the nation. It is only educated directors who make the country and bring it to the top of prosperity and growth. Education makes everyone brilliant and as excellent as possible."
-    ],
-    question: "",
-    solution: "",
-    time: 0,
-    words: 0,
-    wpm: 0,
-    characters: 0,
-    cpm: 0,
-    testStarted: false,
-    
-    startTest() {
-      if (this.interval) {
-        clearInterval(this.interval);
-      }
-
-      let random = Math.floor(Math.random() * this.questions.length);
-      this.question = this.questions[random];
-      this.solution = "";
-      this.time = 0;
-      this.words = 0;
-      this.wpm = 0;
-      this.cpm = 0;
-      this.testStarted = true;
-
-      const textarea = document.getElementById("solution_textarea");
-      textarea.readOnly = false;
-      textarea.value = "";
-      textarea.focus();
-
-      this.interval = setInterval(() => {
-        this.time++;
-        this.calculateMetrics();
-      }, 1000);
-    },
-
-    calculateMetrics() {
-      if (this.time === 0) return;
-      
-      // Strict matching check: Count how many characters match the prompt prefix
-      let matchedLength = 0;
-      for (let i = 0; i < this.solution.length; i++) {
-        if (this.solution[i] === this.question[i]) {
-          matchedLength++;
-        } else {
-          // Stop counting correctly matched metrics if there is a mismatch
-          break; 
-        }
-      }
-
-      const matchedString = this.solution.substring(0, matchedLength);
-      const wordCount = matchedString.trim() === "" ? 0 : matchedString.trim().split(/\s+/).length;
-
-      this.words = wordCount;
-      this.characters = matchedLength;
-      this.wpm = Math.round((wordCount / this.time) * 60);
-      this.cpm = Math.round((matchedLength / this.time) * 60);
-    },
-
-    checkFinished() {
-      this.calculateMetrics();
-
-      // Ensure every single word/character matches precisely before completing the test
-      if (this.question === this.solution) {
-        document.getElementById("solution_textarea").readOnly = true;
-        clearInterval(this.interval);
-        this.testStarted = false;
-      }
-    }
-  };
-}
+const passages={
+easy:["Small steps taken every day can lead to meaningful progress. Focus on the next task, learn from each attempt, and give yourself room to improve. Consistency is often more powerful than a burst of effort.","A quiet morning, a clear plan, and a little curiosity can make an ordinary day feel full of possibility. Take your time, stay present, and enjoy the process."],
+medium:["Good design is not only about how something looks. It is also about how clearly it communicates, how comfortably it works, and how well it adapts to the people using it.","Technology becomes useful when it solves a real problem with care. Strong products balance thoughtful engineering, accessible interfaces, reliable performance, and a respectful user experience."],
+hard:["Distributed systems coordinate independent services through explicit contracts, resilient communication, observability, and carefully defined failure boundaries.","A well-structured algorithm makes its assumptions visible, chooses appropriate data structures, and balances computational complexity against practical constraints."]
+};
+const $=id=>document.getElementById(id);let duration=30,remaining=30,passage="",timer=null,started=false,finished=false,startedAt=0,best=Number(localStorage.getItem("keyflow-best")||0);
+function choosePassage(){const list=passages[$("difficulty").value];return list[Math.floor(Math.random()*list.length)]}
+function renderPassage(){const typed=$("typing-input").value;let html="";for(let i=0;i<passage.length;i++){let cls="";if(i<typed.length)cls=typed[i]===passage[i]?"correct":"incorrect";else if(i===typed.length)cls="current";html+='<span class="'+cls+'">'+escapeHtml(passage[i])+'</span>'}$("passage").innerHTML=html}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function metrics(){const typed=$("typing-input").value,elapsed=Math.max(1,(Date.now()-startedAt)/1000),correct=[...typed].filter((c,i)=>c===passage[i]).length,errors=[...typed].filter((c,i)=>c!==passage[i]).length,words=correct/5,wpm=Math.round(words/(elapsed/60)),accuracy=typed.length?Math.round(correct/typed.length*100):100;$("wpm").textContent=started?wpm: "—";$("accuracy").textContent=started?accuracy+"%":"—";$("errors").textContent=errors;$("time").innerHTML=remaining+'<span class="unit">s</span>';$("char-count").textContent=typed.length+" / "+passage.length;$("progress").style.width=Math.min(100,typed.length/passage.length*100)+"%";return{wpm,accuracy,errors,correct}}
+function begin(){if(started||finished)return;started=true;startedAt=Date.now();$("test-status").textContent="IN PROGRESS";$("state").textContent="Session running";timer=setInterval(()=>{remaining--;metrics();if(remaining<=0)complete()},1000)}
+function complete(){if(finished)return;finished=true;started=false;clearInterval(timer);$("typing-input").disabled=true;$("test-status").textContent="COMPLETED";$("state").textContent="Session complete";const m=metrics();best=Math.max(best,m.wpm);localStorage.setItem("keyflow-best",String(best));$("result-title").textContent=m.accuracy>=95?"Excellent control.":m.accuracy>=85?"Strong effort.":"Keep building your rhythm."; $("result-copy").textContent="You typed "+m.correct+" correct characters with "+m.errors+" errors."; $("final-wpm").textContent=m.wpm;$("final-accuracy").textContent=m.accuracy+"%";$("best-wpm").textContent=best;$("result").hidden=false;$("result").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function reset(){clearInterval(timer);duration=Number(document.querySelector(".segmented .active").dataset.time);remaining=duration;passage=choosePassage();started=false;finished=false;$("typing-input").value="";$("typing-input").disabled=false;$("typing-input").maxLength=passage.length;$("result").hidden=true;$("test-status").textContent="READY";$("hint").textContent="Press the field to begin. The timer starts with your first character.";$("state").textContent="Ready when you are";$("time").innerHTML=duration+'<span class="unit">s</span>';$("wpm").textContent="—";$("accuracy").textContent="—";$("errors").textContent="0";$("char-count").textContent="0 / "+passage.length;$("progress").style.width="0%";renderPassage()}
+document.querySelectorAll("[data-time]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-time]").forEach(x=>x.classList.remove("active"));b.classList.add("active");reset()}));
+$("difficulty").addEventListener("change",reset);$("restart").addEventListener("click",reset);$("try-again").addEventListener("click",()=>{reset();$("typing-input").focus()});
+$("typing-input").addEventListener("input",()=>{if(finished)return;if(!$("typing-input").value.length){metrics();renderPassage();return}begin();const m=metrics();renderPassage();$("hint").textContent="Keep going — accuracy matters as much as speed.";if($("typing-input").value.length>=passage.length)complete()});
+$("typing-input").addEventListener("paste",e=>e.preventDefault());
+reset();
