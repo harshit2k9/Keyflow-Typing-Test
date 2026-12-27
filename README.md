@@ -1,17 +1,19 @@
-# Typing Speed Test
+# Keyflow — Typing Speed Test
 
-A browser-based typing practice application built with **HTML, Tailwind CSS and Alpine.js**. It presents a passage, measures elapsed time and displays typing-speed metrics as the user progresses.
+A responsive, browser-based typing practice tool built with semantic HTML, CSS and vanilla JavaScript. No build step, package manager, account or backend is required.
 
 ## Features
 
-- Selects a passage for a typing session.
-- Starts and tracks a timed session.
-- Displays words per minute (WPM) and characters per minute (CPM).
-- Supports restarting with another passage.
+- 15, 30 and 60-second sessions.
+- Three passage levels: everyday, thoughtful and technical.
+- Live words per minute, accuracy, error count and progress.
+- Character-by-character correct/incorrect feedback.
+- Automatic completion when the timer expires or the passage is finished.
+- Personal best WPM stored locally in the browser.
+- Responsive layout and keyboard-accessible controls.
+- Reduced-motion support and no runtime framework dependencies.
 
 ## Run locally
-
-No package manager or build step is currently required.
 
 ```bash
 git clone https://github.com/harshit2k9/TypingSpeedTest.git
@@ -19,30 +21,26 @@ cd TypingSpeedTest
 python -m http.server 8000
 ```
 
-Open `http://localhost:8000` in a modern browser.
+Open http://localhost:8000.
+
+## Scoring
+
+WPM is calculated from correctly typed characters divided by five, normalized to one minute. Accuracy is the percentage of typed characters matching the passage at their exact positions. Errors count mismatched characters. The personal best is stored in localStorage on the current browser.
+
+## Deploy to GitHub Pages
+
+The included GitHub Actions workflow publishes the repository root on every push to `main`. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source.
 
 ## Project structure
 
-- `index.html` — page layout, prompt area, input field and live metrics.
-- `script.js` — passage selection, timer lifecycle and metric calculations.
+- `index.html` — accessible application structure.
+- `style.css` — responsive design system.
+- `script.js` — passages, timer, scoring and local best.
 
-## Metric definition
+## Privacy
 
-The current implementation uses the correctly matched prefix of the passage when calculating WPM and CPM. This differs from typing tests that count all typed characters and report accuracy separately. Results should not be directly compared with services using a different scoring definition.
-
-## Runtime dependencies
-
-Tailwind CSS and Alpine.js are loaded from public CDNs. An internet connection is therefore required for the styling and reactive behavior supplied by those libraries.
-
-## Known limitations and next steps
-
-- No saved session history or user accounts.
-- Passages are embedded in client-side JavaScript.
-- No automated test suite.
-- CDN availability affects the application.
-
-When changing timer behavior, verify cleanup on restart and completion, and test the scoring contract against incomplete, incorrect and fully matched input.
+No account or server is used. Typing input remains in the browser and is not transmitted. Personal best is stored locally.
 
 ## License
 
-No license is currently declared.
+No license is declared.
